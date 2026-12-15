@@ -1,0 +1,48 @@
+Description: Use the Qt 6.12 input context plugin IID as a string literal
+Qt 6.12 moc no longer accepts QPlatformInputContextFactoryInterface_iid
+in Q_PLUGIN_METADATA. Use the stable IID string from the Qt header.
+Forwarded: not-needed
+Author: lichenggang <lichenggang@uniontech.com>
+Last-Update: 2026-12-15
+---
+diff --git a/qt5/platforminputcontext/main.h b/qt5/platforminputcontext/main.h
+index d21abae..398f9a9 100644
+--- a/qt5/platforminputcontext/main.h
++++ b/qt5/platforminputcontext/main.h
+@@ -29,7 +29,7 @@
+ class QFcitxPlatformInputContextPlugin : public QPlatformInputContextPlugin {
+     Q_OBJECT
+ public:
+-    Q_PLUGIN_METADATA(IID QPlatformInputContextFactoryInterface_iid FILE
++    Q_PLUGIN_METADATA(IID "org.qt-project.Qt.QPlatformInputContextFactoryInterface.5.1" FILE
+                       "fcitx.json")
+     QStringList keys() const;
+     QFcitxPlatformInputContext *create(const QString &system,
+diff --git a/qt6/CMakeLists.txt b/qt6/CMakeLists.txt
+index 9b8f6c2..cfaa2f8 100644
+--- a/qt6/CMakeLists.txt
++++ b/qt6/CMakeLists.txt
+@@ -1,5 +1,10 @@
+ find_package(Qt6 ${REQUIRED_QT6_VERSION} CONFIG REQUIRED Core DBus)
+-find_package(Qt6Gui ${REQUIRED_QT6_VERSION} REQUIRED Private)
++find_package(Qt6Gui ${REQUIRED_QT6_VERSION} REQUIRED NO_MODULE)
++if (Qt6Gui_VERSION VERSION_GREATER_EQUAL "6.10.0")
++    find_package(Qt6GuiPrivate ${REQUIRED_QT6_VERSION} REQUIRED NO_MODULE)
++else()
++    find_package(Qt6Gui ${REQUIRED_QT6_VERSION} REQUIRED COMPONENTS Private)
++endif()
+ 
+ add_definitions(-DQT_NO_KEYWORDS)
+ 
+diff --git a/qt6/platforminputcontext/CMakeLists.txt b/qt6/platforminputcontext/CMakeLists.txt
+index a6b3741..c0cb3f9 100644
+--- a/qt6/platforminputcontext/CMakeLists.txt
++++ b/qt6/platforminputcontext/CMakeLists.txt
+@@ -35,6 +35,7 @@ target_include_directories(fcitxplatforminputcontextplugin-qt6
+                           )
+ target_link_libraries(fcitxplatforminputcontextplugin-qt6
+                           Qt6::Core
++                          Qt6::GuiPrivate
+                           Qt6::Gui
+                           Qt6::DBus
+                           XKBCommon::XKBCommon

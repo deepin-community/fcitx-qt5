@@ -1,3 +1,9 @@
+fcitx-qt5 (1.2.7-2deepin2) unstable; urgency=medium
+
+  * Fix Qt 6.12 input-context plugin metadata
+
+ -- lichenggang <lichenggang@uniontech.com>  Tue, 15 Dec 2026 20:02:17 +0800
+
 fcitx-qt5 (1.2.7-2deepin1) unstable; urgency=medium
 
   * Bump version to 1.2.7-2deepin1
